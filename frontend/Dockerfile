@@ -14,7 +14,7 @@ RUN npm install
 COPY . .
 
 # Build argument for API URL (can be overridden at build time)
-ARG REACT_APP_API_URL=http://localhost:5001
+ARG REACT_APP_API_URL=http://localhost:5001/api
 ENV REACT_APP_API_URL=$REACT_APP_API_URL
 
 # Build argument for memory limit (prevents build freezing)
