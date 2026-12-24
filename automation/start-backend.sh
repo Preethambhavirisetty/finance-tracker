@@ -21,7 +21,7 @@ fi
 echo "✅ pip3 found"
 
 # Navigate to backend directory
-cd "$(dirname "$0")/backend" || exit 1
+cd "$(dirname "$0")/../backend" || exit 1
 
 # Create virtual environment if it doesn't exist
 if [ ! -d "venv" ]; then

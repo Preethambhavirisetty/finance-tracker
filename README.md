@@ -41,7 +41,7 @@ A personal finance tracker with user accounts, multiple finance profiles per use
 ├── docker-compose.yml  # db + backend + frontend
 ├── Makefile            # build/up/down/logs/backup/restore
 ├── render.yaml         # Render deployment
-└── deploy-ec2.sh, start-backend.sh, start-frontend.sh
+└── automation/          Deployment and local startup scripts
 ```
 
 ## Getting started

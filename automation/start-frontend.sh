@@ -5,7 +5,7 @@ echo "========================================="
 echo ""
 
 # Navigate to frontend directory
-cd "$(dirname "$0")/frontend" || exit 1
+cd "$(dirname "$0")/../frontend" || exit 1
 
 # Check if node_modules exists
 if [ ! -d "node_modules" ]; then
