@@ -2,6 +2,7 @@
 Account management routes.
 """
 
+import math
 from flask import Blueprint, request, jsonify
 from flask import current_app
 
@@ -10,6 +11,19 @@ from core.models import User, Profile, Account
 from auth import require_auth, get_current_user, sanitize_input
 
 accounts_bp = Blueprint('accounts', __name__)
+
+
+def set_credit_limit(account, data):
+    if account.type != 'credit_card' or account.plaid_account_id or 'credit_limit' not in data:
+        return
+    value = data['credit_limit']
+    if value is None or value == '':
+        account.credit_limit = None
+        return
+    limit = float(value)
+    if not math.isfinite(limit) or limit < 0:
+        raise ValueError('Invalid credit limit')
+    account.credit_limit = limit
 
 
 @accounts_bp.route('/profiles/<int:profile_id>/accounts', methods=['GET'])
@@ -62,11 +76,15 @@ def create_account(profile_id):
         )
 
         
+        set_credit_limit(new_account, data)
         db.session.add(new_account)
         db.session.commit()
         
         current_app.logger.info(f"Account created: {name} for profile {profile_id}")
         return jsonify(new_account.to_dict()), 201
+    except (ValueError, TypeError):
+        db.session.rollback()
+        return jsonify({'error': 'Invalid balance or credit limit'}), 400
     except Exception as e:
         db.session.rollback()
         current_app.logger.error(f"Error creating account: {str(e)}")
@@ -101,8 +119,12 @@ def update_account(account_id):
         if 'is_active' in data:
             account.is_active = data['is_active']
         
+        set_credit_limit(account, data)
         db.session.commit()
         return jsonify(account.to_dict()), 200
+    except (ValueError, TypeError):
+        db.session.rollback()
+        return jsonify({'error': 'Invalid balance or credit limit'}), 400
     except Exception as e:
         db.session.rollback()
         current_app.logger.error(f"Error updating account: {str(e)}")

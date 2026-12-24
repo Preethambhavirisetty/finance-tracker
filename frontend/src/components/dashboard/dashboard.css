@@ -99,3 +99,29 @@
 
 .merchant-tile {width:42px;height:42px;display:grid;place-items:center;flex-shrink:0;border-radius:12px;overflow:hidden;background:#ecf0f3;color:#536171}
 .merchant-tile img {width:100%;height:100%;object-fit:contain;padding:5px}
+
+.credit-available {display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.credit-available b {font-size:1.4rem}
+.flow-total {display:block;font-size:clamp(26px,2.5vw,48px);letter-spacing:-.05em}
+.flow-bars {margin:18px 0 8px;display:flex;gap:8px;overflow-x:auto;align-items:flex-end}
+.flow-bars>div {min-width:65px;flex:1;display:grid;text-align:center;gap:5px;color:#ddd8ef;font-size:12px}
+.flow-bars i {background:linear-gradient(#d3b8ff,#7e70aa);border-radius:7px 7px 0 0;min-height:1px}
+.flow-tabs {display:flex;gap:8px;margin:12px 0}
+.flow-tabs button {padding:5px 12px;border-radius:18px;font-size:13px;border:1px solid #ffffff38}
+.flow-tabs [aria-pressed=true] {background:#c4efd6;color:#172e24}
+
+.workspace-shell {min-height:100dvh;background:var(--studio-bg);color:#f4f5fd}
+.workspace-nav {position:sticky;top:0;z-index:30;padding:12px var(--page-gutter);background:#111722f2;backdrop-filter:blur(18px)}
+.workspace-nav nav a {text-decoration:none}
+.workspace-shell .finance-workspace,.workspace-shell .studio-page {background:transparent}
+.workspace-shell .finance-heading {margin-top:0}
+.transaction-account {display:grid;gap:3px;font-size:12px}
+.transaction-account select {border:1px solid #555e70;background:#222937;color:white;border-radius:8px;padding:6px 12px;max-width:100%}
+.expense-figure {display:grid;grid-template-columns:minmax(90px,0.8fr) minmax(0,1.6fr);align-items:center;gap:clamp(12px,2vw,32px);margin:18px 0 0}
+.expense-pie {width:100%;max-width:235px;aspect-ratio:1;border-radius:50%;justify-self:center;box-shadow:0 5px 18px #0003}
+.expense-figure li {display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff17;font-size:14px}
+.expense-figure li i {width:10px;height:10px;border-radius:3px}
+.expense-figure li span {overflow-wrap:anywhere;text-transform:capitalize}
+.expense-figure li small {color:#c2cad7;min-width:3.2em;text-align:right}
+.expense-figure details {font-size:13px;margin-top:8px}
+@media(max-width:850px){.expense-figure {grid-template-columns:1fr}.expense-pie {max-width:155px}}

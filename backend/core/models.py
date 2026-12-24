@@ -110,6 +110,8 @@ class Account(db.Model):
     profile_id = db.Column(db.Integer, db.ForeignKey('profiles.id'), nullable=False, index=True)
     name = db.Column(db.String(100), nullable=False)
     type = db.Column(db.String(50), nullable=False)  # 'cash', 'bank', 'credit_card', 'investment'
+    credit_limit = db.Column(db.Float)
+    available_credit = db.Column(db.Float)
     plaid_account_id = db.Column(db.String(255), unique=True, index=True)
     plaid_item_id = db.Column(db.Integer, db.ForeignKey("plaid_items.id"))
     balance = db.Column(db.Float, default=0)
@@ -119,6 +121,13 @@ class Account(db.Model):
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+    def apply_transaction(self, kind, amount):
+        # Linked balances are institution snapshots, updated together during sync.
+        if self.plaid_account_id:
+            return
+        change = amount if kind == 'income' else -amount
+        self.balance += -change if self.type == 'credit_card' else change
+
     def to_dict(self):
         return {
             'id': self.id,
@@ -126,6 +135,8 @@ class Account(db.Model):
             'name': self.name,
             'type': self.type,
             'balance': self.balance,
+            'credit_limit': self.credit_limit,
+            'available_credit': self.available_credit,
             'plaid_account_id': self.plaid_account_id,
             'plaid_item_id': self.plaid_item_id,
             'currency': self.currency,
@@ -243,6 +254,7 @@ class Transaction(db.Model):
     amount = db.Column(db.Float, nullable=False)
     category = db.Column(db.String(100), nullable=False, index=True)  # Kept for backward compatibility
     merchant_name = db.Column(db.Text)
+    merchant_website = db.Column(db.Text)
     merchant_logo_url = db.Column(db.Text)
     plaid_transaction_id = db.Column(db.String(255), unique=True, index=True)
     description = db.Column(db.Text)
@@ -266,6 +278,7 @@ class Transaction(db.Model):
             'category': self.category,
             'description': self.description,
             'merchant_name': self.merchant_name,
+            'merchant_website': self.merchant_website,
             'merchant_logo_url': self.merchant_logo_url,
             'plaid_transaction_id': self.plaid_transaction_id,
             'date': self.date.isoformat(),

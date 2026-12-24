@@ -78,7 +78,8 @@ const AccountsManager = ({ profileId }) => {
     setEditingId(account.id);
     setEditData({ 
       name: account.name, 
-      balance: account.balance, 
+      balance: account.balance,
+      credit_limit: account.credit_limit ?? '',
       icon: account.icon, 
       color: account.color,
       is_active: account.is_active 
@@ -143,6 +144,9 @@ const AccountsManager = ({ profileId }) => {
             placeholder="Initial balance..."
             className="px-3 sm:px-4 py-2 sm:py-3 bg-white rounded-lg text-gray-900 border-2 border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-800 text-xs sm:text-base"
           />
+          {newAccount.type === 'credit_card' && <label>Credit limit
+            <input type="number" min="0" step="0.01" value={newAccount.credit_limit ?? ''} onChange={e => setNewAccount({ ...newAccount, credit_limit: e.target.value })} />
+          </label>}
           <input
             type="text"
             value={newAccount.currency}
@@ -214,6 +218,9 @@ const AccountsManager = ({ profileId }) => {
                     onChange={(e) => setEditData({ ...editData, balance: parseFloat(e.target.value) || 0 })}
                     className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg text-xs sm:text-base"
                   />
+                  {account.type === 'credit_card' && !account.plaid_account_id && <label>Credit limit
+                    <input type="number" min="0" step="0.01" value={editData.credit_limit} onChange={e => setEditData({ ...editData, credit_limit: e.target.value })} />
+                  </label>}
                   <div className="flex gap-2 mt-2">
                     <button
                       onClick={() => handleUpdate(account.id)}

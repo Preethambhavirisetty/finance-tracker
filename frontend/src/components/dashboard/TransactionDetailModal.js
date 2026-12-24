@@ -1,5 +1,6 @@
+import MerchantIcon from './MerchantIcon';
 import React, { useState, useEffect } from 'react';
-import { Calendar, Tag, Wallet, FileText, TrendingUp, TrendingDown, Download, Eye, X as XIcon } from 'lucide-react';
+import { Calendar, Tag, Wallet, FileText, Download, Eye, X as XIcon } from 'lucide-react';
 import Modal from '../common/Modal';
 import DocumentViewer from '../common/DocumentViewer';
 import { api, APIError } from '../../utils/api';
@@ -102,15 +103,7 @@ const TransactionDetailModal = ({ transaction, isOpen, onClose, onDocumentDelete
         {/* Type & Amount */}
         <div className="flex items-center justify-between p-3 tablet:p-3 laptop:p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg tablet:rounded-lg laptop:rounded-xl">
           <div className="flex items-center gap-2 tablet:gap-2.5 laptop:gap-3">
-            {transaction.type === 'income' ? (
-              <div className="p-2 tablet:p-2 laptop:p-2.5 bg-green-100 rounded-lg">
-                <TrendingUp className="w-5 h-5 tablet:w-5 tablet:h-5 laptop:w-6 laptop:h-6 text-green-700" />
-              </div>
-            ) : (
-              <div className="p-2 tablet:p-2 laptop:p-2.5 bg-red-100 rounded-lg">
-                <TrendingDown className="w-5 h-5 tablet:w-5 tablet:h-5 laptop:w-6 laptop:h-6 text-red-700" />
-              </div>
-            )}
+            <MerchantIcon transaction={transaction} />
             <div>
               <p className="text-xs tablet:text-xs laptop:text-sm text-gray-600">Type</p>
               <p className="text-sm tablet:text-sm laptop:text-base desktop:text-lg font-semibold text-gray-900 capitalize">{transaction.type}</p>

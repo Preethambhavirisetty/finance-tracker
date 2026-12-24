@@ -109,10 +109,7 @@ def create_transaction(profile_id):
         if new_transaction.account_id:
             account = Account.query.get(new_transaction.account_id)
             if account and account.profile_id == profile_id:
-                if transaction_type == 'income':
-                    account.balance += amount
-                else:
-                    account.balance -= amount
+                account.apply_transaction(transaction_type, amount)
         
         db.session.commit()
 
@@ -194,33 +191,21 @@ def update_transaction(transaction_id):
             if old_account_id:
                 old_account = Account.query.get(old_account_id)
                 if old_account and old_account.profile_id == transaction.profile_id:
-                    if old_type == 'income':
-                        old_account.balance -= old_amount
-                    else:
-                        old_account.balance += old_amount
+                    old_account.apply_transaction(old_type, -old_amount)
             
             # Update new account balance
             if new_account_id:
                 new_account = Account.query.get(new_account_id)
                 if new_account and new_account.profile_id == transaction.profile_id:
-                    if transaction.type == 'income':
-                        new_account.balance += transaction.amount
-                    else:
-                        new_account.balance -= transaction.amount
+                    new_account.apply_transaction(transaction.type, transaction.amount)
         elif old_account_id and (old_amount != transaction.amount or old_type != transaction.type):
             # Account unchanged but amount/type changed - adjust balance
             account = Account.query.get(old_account_id)
             if account and account.profile_id == transaction.profile_id:
                 # Reverse old transaction
-                if old_type == 'income':
-                    account.balance -= old_amount
-                else:
-                    account.balance += old_amount
+                account.apply_transaction(old_type, -old_amount)
                 # Apply new transaction
-                if transaction.type == 'income':
-                    account.balance += transaction.amount
-                else:
-                    account.balance -= transaction.amount
+                account.apply_transaction(transaction.type, transaction.amount)
         
         db.session.commit()
         return jsonify(transaction.to_dict()), 200
@@ -258,10 +243,7 @@ def delete_transaction(transaction_id):
             account = Account.query.get(transaction.account_id)
             if account:
                 # Reverse the transaction
-                if transaction.type == 'income':
-                    account.balance -= transaction.amount
-                else:
-                    account.balance += transaction.amount
+                account.apply_transaction(transaction.type, -transaction.amount)
 
         db.session.delete(transaction)
         db.session.commit()

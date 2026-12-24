@@ -34,6 +34,10 @@ const handleResponse = async (response) => {
 };
 
 export const api = {
+  syncPlaidAccount: async itemId => handleResponse(await fetch(`${API_URL}/plaid/items/${itemId}/sync`, {
+    method: 'POST', credentials: 'include',
+  })),
+
   createPlaidLinkToken: async () => handleResponse(await fetch(`${API_URL}/plaid/create-link-token`, {
     method: 'POST',
     credentials: 'include',

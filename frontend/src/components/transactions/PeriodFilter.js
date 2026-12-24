@@ -7,6 +7,10 @@ function calendarDate(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+export function currentMonth() {
+  return { mode: 'month', value: calendarDate(new Date()).slice(0, 7), end: '' };
+}
+
 export function filterByPeriod(transactions, { mode, value, end }) {
   if (mode === 'all') return transactions;
   let first = value;

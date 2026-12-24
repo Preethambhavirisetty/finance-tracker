@@ -1,28 +1,28 @@
+import MerchantIcon from '../dashboard/MerchantIcon';
 import PeriodFilter, { allDates, filterByPeriod } from '../transactions/PeriodFilter';
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Search, Filter, X, TrendingUp, TrendingDown, Trash2 } from 'lucide-react';
+import { useParams, useOutletContext, useLocation } from 'react-router-dom';
+import { Search, Filter, X, Trash2 } from 'lucide-react';
 import { api, APIError } from '../../utils/api';
-import { useAuth } from '../../context/AuthContext';
 import TransactionDetailModal from '../dashboard/TransactionDetailModal';
 
 const AllTransactions = () => {
   const { profileId } = useParams();
-  const navigate = useNavigate();
+  const { selectedId, setSelectedId } = useOutletContext();
   const { state } = useLocation();
-  const [account, setAccount] = useState(state?.account ?? null);
-  const { setAuthError } = useAuth();
-  
+  const [accounts, setAccounts] = useState([]);
+  const account = accounts.find(a => a.id === selectedId);
+  const [error, setError] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
   const [transactions, setTransactions] = useState([]);
   const [filteredTransactions, setFilteredTransactions] = useState([]);
-  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [period, setPeriod] = useState(state?.period ?? allDates);
+  const [period, setPeriod] = useState(() => state?.period ?? allDates);
   const [showFilters, setShowFilters] = useState(false);
   
   // Modal
@@ -31,28 +31,29 @@ const AllTransactions = () => {
 
   const loadData = useCallback(async () => {
     try {
-      const [transactionsData, categoriesData] = await Promise.all([
+      const [transactionsData, accountsData] = await Promise.all([
         api.getTransactions(profileId),
-        api.getCategories(profileId)
+        api.getAccounts(profileId)
       ]);
       setTransactions(transactionsData);
-      setCategories(categoriesData);
+      setAccounts(accountsData);
+      setError('');
       setLoading(false);
     } catch (error) {
       if (!(error instanceof APIError && error.status === 401)) {
         console.error('Failed to load data:', error);
-        setAuthError('Failed to load transactions');
+        setError('Could not load transactions. Please retry.');
       }
       setLoading(false);
     }
-  }, [profileId, setAuthError]);
+  }, [profileId]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
   useEffect(() => {
-    let filtered = account ? transactions.filter(t => t.account_id === account.id) : [...transactions];
+    let filtered = selectedId != null ? transactions.filter(t => t.account_id === selectedId) : [...transactions];
 
     // Search filter (searches in description, category)
     if (searchQuery.trim()) {
@@ -79,10 +80,10 @@ const AllTransactions = () => {
     filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
 
     setFilteredTransactions(filtered);
-  }, [transactions, searchQuery, selectedType, selectedCategory, period, account]);
+  }, [transactions, searchQuery, selectedType, selectedCategory, period, selectedId]);
 
   const clearFilters = () => {
-    setAccount(null);
+    setSelectedId(null);
     setSearchQuery('');
     setSelectedType('all');
     setSelectedCategory('all');
@@ -123,12 +124,6 @@ const AllTransactions = () => {
         <div className="studio-wide mx-auto">
           {/* Header */}
           <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-6 pb-2 sm:pb-4 border-b-2 border-gray-200">
-            <button
-              onClick={() => navigate(`/dashboard/${profileId}`)}
-              className="p-1.5 sm:p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-gray-700" />
-            </button>
             <div className="flex-1">
               <h1 className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900">All Transactions</h1>
               <p className="text-xs sm:text-sm md:text-base text-gray-600">{stats.total} transactions found</p>
@@ -138,6 +133,21 @@ const AllTransactions = () => {
           {/* Search & Filter Bar */}
           <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-5 shadow-xl border-2 border-gray-200 mb-3 sm:mb-6">
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mb-3">
+              <label className="transaction-account">Card or account
+                <select value={selectedId ?? ''} onChange={e => setSelectedId(e.target.value ? Number(e.target.value) : null)}>
+                  <option value="">All accounts</option>
+                  {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                </select>
+              </label>
+              <button disabled={refreshing} onClick={async () => {
+                setRefreshing(true);
+                try {
+                  if (account?.plaid_item_id) await api.syncPlaidAccount(account.plaid_item_id);
+                  await loadData();
+                } catch { setError('Bank sync failed. Please retry.'); }
+                finally { setRefreshing(false); }
+              }}>{refreshing ? 'Refreshing…' : account?.plaid_item_id ? 'Sync from bank' : 'Refresh'}</button>
+              {error && <p role="alert">{error}</p>}
               {/* Search */}
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
@@ -243,13 +253,7 @@ const AllTransactions = () => {
                       }}
                       className="flex items-start sm:items-center gap-2 sm:gap-3 flex-1 min-w-0"
                     >
-                      <div className={`p-1.5 sm:p-2 rounded-lg flex-shrink-0 ${transaction.type === 'income' ? 'bg-green-100' : 'bg-red-100'}`}>
-                        {transaction.type === 'income' ? (
-                          <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-green-700" />
-                        ) : (
-                          <TrendingDown className="w-4 h-4 sm:w-5 sm:h-5 text-red-700" />
-                        )}
-                      </div>
+                      <MerchantIcon transaction={transaction} />
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2">
                           <h3 className="text-sm sm:text-base md:text-lg font-semibold text-gray-900 truncate">{transaction.category}</h3>

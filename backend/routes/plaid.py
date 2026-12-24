@@ -88,10 +88,14 @@ def _import_plaid_transaction(profile_id, account_id, tx):
     name = tx.get("name", "") if isinstance(tx, dict) else getattr(tx, "name", "")
 
     fields = tx if isinstance(tx, dict) else tx.to_dict()
-    merchant_name = fields.get("merchant_name")
-    logo_url = fields.get("logo_url")
+    merchant = next((party for party in fields.get("counterparties") or []
+                     if party.get("type") == "merchant"), {})
+    merchant_name = fields.get("merchant_name") or merchant.get("name")
+    website = fields.get("website") or merchant.get("website")
+    logo_url = fields.get("logo_url") or merchant.get("logo_url")
 
     if existing:
+        existing.merchant_website = website
         existing.merchant_name = merchant_name
         existing.merchant_logo_url = logo_url
         existing.amount = amount
@@ -110,6 +114,7 @@ def _import_plaid_transaction(profile_id, account_id, tx):
         category=category.name,
         category_id=category.id,
         description=name,
+        merchant_website=website,
         merchant_name=merchant_name,
         merchant_logo_url=logo_url,
         date=date_val,
@@ -117,6 +122,17 @@ def _import_plaid_transaction(profile_id, account_id, tx):
     )
     db.session.add(new_tx)
     return new_tx, True
+
+
+def apply_bank_balances(account, bank_account):
+    data = bank_account if isinstance(bank_account, dict) else bank_account.to_dict()
+    balances = data.get("balances") or {}
+    if balances.get("current") is not None:
+        account.balance = balances["current"]
+    account.currency = balances.get("iso_currency_code") or account.currency or "USD"
+    if account.type == "credit_card":
+        account.credit_limit = balances.get("limit")
+        account.available_credit = balances.get("available")
 
 
 def _sync_transactions_for_item(item):
@@ -259,32 +275,27 @@ def plaid_exchange_token():
                 if isinstance(pa, dict)
                 else getattr(pa, "subtype", None)
             )
-            pa_balance = (
-                pa.get("balances", {}).get("current", 0)
-                if isinstance(pa, dict)
-                else getattr(getattr(pa, "balances", None), "current", 0) or 0
-            )
-
             our_type, icon, color = map_plaid_account_type(
                 str(pa_type), str(pa_subtype) if pa_subtype else None
             )
 
             existing_acct = Account.query.filter_by(plaid_account_id=pa_id).first()
             if existing_acct:
-                existing_acct.balance = pa_balance or 0
+                existing_acct.type = our_type
+                apply_bank_balances(existing_acct, pa)
                 existing_acct.plaid_item_id = item.id
             else:
                 new_acct = Account(
                     profile_id=profile_id,
                     name=pa_name,
                     type=our_type,
-                    balance=pa_balance or 0,
                     currency="USD",
                     icon=icon,
                     color=color,
                     plaid_account_id=pa_id,
                     plaid_item_id=item.id,
                 )
+                apply_bank_balances(new_acct, pa)
                 db.session.add(new_acct)
             accounts_synced += 1
 
@@ -337,6 +348,12 @@ def sync_plaid_item(item_id):
     if not item:
         return jsonify({"error": "Plaid item not found or access denied"}), 404
     try:
+        linked = {a.plaid_account_id: a for a in Account.query.filter_by(plaid_item_id=item.id)}
+        for bank_account in fetch_plaid_accounts(decrypt_value(item.access_token_enc)):
+            data = bank_account if isinstance(bank_account, dict) else bank_account.to_dict()
+            account = linked.get(data["account_id"])
+            if account:
+                apply_bank_balances(account, data)
         transactions_added = _sync_transactions_for_item(item)
         return (
             jsonify({"transactions_added": transactions_added, "item": item.to_dict()}),

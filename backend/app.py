@@ -99,8 +99,11 @@ with app.app_context():
     from sqlalchemy import text as _text
 
     _col_migrations = [
+        "ALTER TABLE accounts ADD COLUMN credit_limit FLOAT",
+        "ALTER TABLE accounts ADD COLUMN available_credit FLOAT",
         "ALTER TABLE accounts ADD COLUMN plaid_account_id VARCHAR(255)",
         "ALTER TABLE accounts ADD COLUMN plaid_item_id INTEGER",
+        "ALTER TABLE transactions ADD COLUMN merchant_website TEXT",
         "ALTER TABLE transactions ADD COLUMN merchant_name TEXT",
         "ALTER TABLE transactions ADD COLUMN merchant_logo_url TEXT",
         "ALTER TABLE transactions ADD COLUMN plaid_transaction_id VARCHAR(255)",
