@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { ArrowLeft, Tag as TagIcon, Folder, Wallet, TrendingDown } from 'lucide-react';
 import CategoriesManager from './CategoriesManager';
 import TagsManager from './TagsManager';
@@ -9,7 +9,8 @@ import BudgetsManager from './BudgetsManager';
 const Settings = () => {
   const { profileId } = useParams();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('categories');
+  const { state } = useLocation();
+  const [activeTab, setActiveTab] = useState(state?.tab === 'accounts' ? 'accounts' : 'categories');
 
   const tabs = [
     { id: 'categories', label: 'Categories', icon: Folder },
@@ -19,8 +20,8 @@ const Settings = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-white p-3 sm:p-6 md:p-8" style={{ fontFamily: "'Playfair Display', 'Georgia', serif" }}>
-      <div className="max-w-7xl mx-auto">
+    <div className="studio-page min-h-screen bg-white p-3 sm:p-6 md:p-8">
+      <div className="studio-wide mx-auto">
         {/* Header */}
         <div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-8 pb-3 sm:pb-6 border-b-2 border-gray-200">
           <button
@@ -46,6 +47,7 @@ const Settings = () => {
             return (
               <button
                 key={tab.id}
+                aria-pressed={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-2xl font-semibold transition-all duration-300 text-xs sm:text-base ${
                   activeTab === tab.id
@@ -54,7 +56,7 @@ const Settings = () => {
                 }`}
               >
                 <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span className="hidden sm:inline">{tab.label}</span>
+                <span >{tab.label}</span>
               </button>
             );
           })}

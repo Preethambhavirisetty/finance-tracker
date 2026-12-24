@@ -87,7 +87,13 @@ def _import_plaid_transaction(profile_id, account_id, tx):
 
     name = tx.get("name", "") if isinstance(tx, dict) else getattr(tx, "name", "")
 
+    fields = tx if isinstance(tx, dict) else tx.to_dict()
+    merchant_name = fields.get("merchant_name")
+    logo_url = fields.get("logo_url")
+
     if existing:
+        existing.merchant_name = merchant_name
+        existing.merchant_logo_url = logo_url
         existing.amount = amount
         existing.type = tx_type
         existing.category = category.name
@@ -104,6 +110,8 @@ def _import_plaid_transaction(profile_id, account_id, tx):
         category=category.name,
         category_id=category.id,
         description=name,
+        merchant_name=merchant_name,
+        merchant_logo_url=logo_url,
         date=date_val,
         plaid_transaction_id=plaid_tx_id,
     )

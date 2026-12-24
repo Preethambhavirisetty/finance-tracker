@@ -97,11 +97,11 @@ const AuthForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white p-3 tablet:p-6 laptop:p-8 desktop:p-8">
-      <div className="max-w-lg mx-auto bg-white">
+    <div className="studio-page min-h-screen bg-white p-3 tablet:p-6 laptop:p-8 desktop:p-8">
+      <div className="max-w-lg mx-auto">
         <div className="text-center mb-6 tablet:mb-9 laptop:mb-9 desktop:mb-9">
           <DollarSign className="w-12 h-12 tablet:w-20 tablet:h-20 laptop:w-24 laptop:h-24 desktop:w-24 desktop:h-20 text-gray-900 mx-auto mb-2 tablet:mb-4 laptop:mb-6 desktop:mb-6" />
-          <h1 className="text-2xl tablet:text-5xl laptop:text-6xl desktop:text-6xl font-bold text-gray-900 mb-2 tablet:mb-3 laptop:mb-4 desktop:mb-4 px-2" style={{ letterSpacing: '0.02em' }}>MintMuse</h1>
+          <h1 className="text-2xl tablet:text-5xl laptop:text-6xl desktop:text-6xl font-bold text-gray-900 mb-2 tablet:mb-3 laptop:mb-4 desktop:mb-4 px-2" style={{ letterSpacing: '0.02em' }}>Finance Tracker</h1>
           <p className="text-sm tablet:text-xl laptop:text-2xl desktop:text-2xl text-gray-600 font-light px-4">Smarter, Lighter Money Management</p>
         </div>
 

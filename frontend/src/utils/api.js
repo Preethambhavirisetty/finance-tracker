@@ -34,6 +34,18 @@ const handleResponse = async (response) => {
 };
 
 export const api = {
+  createPlaidLinkToken: async () => handleResponse(await fetch(`${API_URL}/plaid/create-link-token`, {
+    method: 'POST',
+    credentials: 'include',
+  })),
+
+  connectPlaidAccount: async (profileId, publicToken, institution) => handleResponse(await fetch(`${API_URL}/plaid/exchange-token`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ profile_id: profileId, public_token: publicToken, metadata: { institution } }),
+  })),
+
   // Authentication
   register: async (username, email, password) => {
     const response = await fetch(`${API_URL}/register`, {

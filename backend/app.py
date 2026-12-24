@@ -101,6 +101,8 @@ with app.app_context():
     _col_migrations = [
         "ALTER TABLE accounts ADD COLUMN plaid_account_id VARCHAR(255)",
         "ALTER TABLE accounts ADD COLUMN plaid_item_id INTEGER",
+        "ALTER TABLE transactions ADD COLUMN merchant_name TEXT",
+        "ALTER TABLE transactions ADD COLUMN merchant_logo_url TEXT",
         "ALTER TABLE transactions ADD COLUMN plaid_transaction_id VARCHAR(255)",
     ]
     for _sql in _col_migrations:

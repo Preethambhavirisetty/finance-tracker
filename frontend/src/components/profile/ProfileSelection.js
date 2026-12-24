@@ -69,8 +69,8 @@ const ProfileSelection = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 tablet:p-6 laptop:p-8 desktop:p-8">
-      <div className="max-w-4xl mx-auto">
+    <div className="studio-page min-h-screen bg-gray-50 p-4 tablet:p-6 laptop:p-8 desktop:p-8">
+      <div className="studio-wide mx-auto">
         <div className="flex flex-col tablet:flex-col laptop:flex-row desktop:flex-row justify-between items-start tablet:items-center gap-3 tablet:gap-4 laptop:gap-4 mb-4 tablet:mb-6 laptop:mb-8">
           <div className="flex-1">
             <h1 className="text-xl tablet:text-3xl laptop:text-4xl desktop:text-4xl font-bold text-gray-900 mb-1 tablet:mb-2 laptop:mb-2 capitalize" style={{ letterSpacing: '0.02em' }}>

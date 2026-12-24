@@ -1,12 +1,16 @@
+import PeriodFilter, { allDates, filterByPeriod } from '../transactions/PeriodFilter';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
-import { User, LogOut, PlusCircle, Settings as SettingsIcon, Menu, ChevronDown } from 'lucide-react';
+import { User, LogOut, ChevronDown } from 'lucide-react';
 import { api, APIError } from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
-import StatsCards from './StatsCards';
+import './dashboard.css';
+import AccountDeck from './AccountDeck';
 import TransactionForm from './TransactionForm';
 import TransactionList from './TransactionList';
-import CategoryBreakdown from './CategoryBreakdown';
+import { Activity, ArrowDownLeft, ArrowUpRight, Layers, Plus } from 'lucide-react';
+
+const money = value => value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
 const Dashboard = () => {
   const { profileId } = useParams();
@@ -19,6 +23,24 @@ const Dashboard = () => {
   const [showAddTransaction, setShowAddTransaction] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
+
+  const [accounts, setAccounts] = useState(null);
+  const [accountError, setAccountError] = useState(false);
+  const [transactionStatus, setTransactionStatus] = useState('loading');
+
+  useEffect(() => {
+    let active = true;
+    async function loadAccounts() {
+      try {
+        const result = await api.getAccounts(profileId);
+        if (active) { setAccounts(result); setAccountError(false); }
+      } catch {
+        if (active) setAccountError(true);
+      }
+    }
+    loadAccounts();
+    return () => { active = false; };
+  }, [profileId, transactions]);
 
   const loadProfile = useCallback(async (id) => {
     try {
@@ -39,7 +61,9 @@ const Dashboard = () => {
     try {
       const data = await api.getTransactions(id);
       setTransactions(data);
+      setTransactionStatus('ready');
     } catch (error) {
+      setTransactionStatus('error');
       if (error instanceof APIError && error.status !== 401) {
         console.error('Failed to load transactions:', error.message);
       }
@@ -94,11 +118,21 @@ const Dashboard = () => {
     }
   };
 
+  const [period, setPeriod] = useState(allDates);
+  const [selectedId, setSelectedId] = useState(null);
+  const selectedAccount = accounts?.find(account => account.id === selectedId);
+  const accountTransactions = selectedAccount
+    ? transactions.filter(transaction => transaction.account_id === selectedAccount.id)
+    : transactions;
+  const visibleTransactions = filterByPeriod(accountTransactions, period);
+  const transactionView = { account: selectedAccount && { id: selectedAccount.id, name: selectedAccount.name }, period };
+  const openTransactions = () => navigate(`/transactions/${profileId}`, { state: transactionView });
+
   const calculateStats = () => {
-    const income = transactions
+    const income = visibleTransactions
       .filter(t => t.type === 'income')
       .reduce((sum, t) => sum + parseFloat(t.amount), 0);
-    const expenses = transactions
+    const expenses = visibleTransactions
       .filter(t => t.type === 'expense')
       .reduce((sum, t) => sum + parseFloat(t.amount), 0);
     return { income, expenses, balance: income - expenses };
@@ -106,7 +140,7 @@ const Dashboard = () => {
 
   const getCategoryBreakdown = () => {
     const breakdown = {};
-    transactions.forEach(t => {
+    visibleTransactions.forEach(t => {
       if (!breakdown[t.category]) {
         breakdown[t.category] = { income: 0, expense: 0 };
       }
@@ -123,104 +157,65 @@ const Dashboard = () => {
   const stats = calculateStats();
   const categoryBreakdown = getCategoryBreakdown();
   
-  // style={{ fontFamily: "'Playfair Display', 'Georgia', serif" }}
+  const spending = Object.entries(categoryBreakdown).filter(([, totals]) => totals.expense > 0)
+    .sort((a, b) => b[1].expense - a[1].expense);
+  const available = transactionStatus === 'ready';
+  const displayAmount = value => available ? money(value) : '—';
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white via-gray-50 to-gray-200 p-4 tablet:p-6 laptop:p-8 desktop:p-10">
-      <div className="max-w-7xl mx-auto space-y-5 tablet:space-y-6 laptop:space-y-7 desktop:space-y-8">
-        {/* Header */}
-        <header className="border-b border-gray-300 p-1 tablet:p-2 laptop:p-2 desktop:p-3">
-          <div className="flex flex-col laptop:flex-row desktop:flex-row justify-between items-start laptop:items-center desktop:items-center gap-4 laptop:gap-6 desktop:gap-8">
-            <div className="flex-1">
-              <h1 className="text-2xl tablet:text-xl laptop:text-2xl desktop:text-3xl font-bold text-gray-900 mb-2" style={{ letterSpacing: '0.02em' }}>
-                Finance Dashboard
-              </h1>
-              <p className="text-sm tablet:text-base laptop:text-lg desktop:text-xl text-gray-600 flex items-center gap-2 capitalize">
-                <User className="w-4 h-4 tablet:w-5 tablet:h-5 laptop:w-5 laptop:h-5 desktop:w-5 desktop:h-5" />
-                {currentProfile?.name}
-              </p>
-            </div>
-            <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => setShowDropdown(!showDropdown)}
-                className="px-4 tablet:px-5 laptop:px-6 desktop:px-5 py-2 tablet:py-2.5 laptop:py-3 desktop:py-4 bg-primary text-white rounded-lg font-medium hover:bg-primary-dark transition-colors flex items-center justify-center gap-2 text-sm tablet:text-base"
-              >
-                <Menu className="w-4 h-4 tablet:w-5 tablet:h-5" />
-                <ChevronDown className={`w-4 h-4 tablet:w-5 tablet:h-5 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
-              </button>
-
-              {showDropdown && (
-                <div className="absolute right-0 mt-2 w-48 tablet:w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
-                  <button
-                    onClick={() => {
-                      navigate(`/settings/${profileId}`);
-                      setShowDropdown(false);
-                    }}
-                    className="w-full px-4 py-2.5 text-left text-sm tablet:text-base text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-3"
-                  >
-                    <SettingsIcon className="w-4 h-4 tablet:w-5 tablet:h-5 text-gray-600" />
-                    Settings
-                  </button>
-                  <button
-                    onClick={() => {
-                      navigate('/profiles');
-                      setShowDropdown(false);
-                    }}
-                    className="w-full px-4 py-2.5 text-left text-sm tablet:text-base text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-3"
-                  >
-                    <User className="w-4 h-4 tablet:w-5 tablet:h-5 text-gray-600" />
-                    Switch Profile
-                  </button>
-                  <div className="border-t border-gray-200 my-1"></div>
-                  <button
-                    onClick={() => {
-                      handleLogout();
-                      setShowDropdown(false);
-                    }}
-                    className="w-full px-4 py-2.5 text-left text-sm tablet:text-base text-red-600 hover:bg-red-50 transition-colors flex items-center gap-3"
-                  >
-                    <LogOut className="w-4 h-4 tablet:w-5 tablet:h-5" />
-                    Logout
-                  </button>
-                </div>
-              )}
-            </div>
+    <main className="finance-workspace">
+      <div className="finance-frame">
+        <header className="finance-nav">
+          <div className="finance-brand"><span><Layers size={21} /></span>Finance Tracker</div>
+          <nav aria-label="Workspace">
+            <span aria-current="page">Overview</span>
+            <button onClick={openTransactions}>Transactions</button>
+            <button onClick={() => navigate(`/settings/${profileId}`)}>Settings</button>
+          </nav>
+          <div className="finance-profile" ref={dropdownRef}>
+            <button aria-expanded={showDropdown} aria-label="Profile menu" onClick={() => setShowDropdown(!showDropdown)}>
+              <b>{currentProfile?.name?.slice(0, 1) || <User size={16} />}</b>
+              {currentProfile?.name}<ChevronDown size={14} />
+            </button>
+            {showDropdown && <div className="finance-menu">
+              <button onClick={() => navigate('/profiles')}><User size={16} />Switch profile</button>
+              <button onClick={handleLogout}><LogOut size={16} />Sign out</button>
+            </div>}
           </div>
         </header>
-
-        {/* Stats Cards */}
-        <StatsCards stats={stats} />
-
-        {/* Add Transaction Button */}
-        <div>
-          <button
-            onClick={() => setShowAddTransaction(!showAddTransaction)}
-            className="w-full laptop:w-auto desktop:w-auto px-5 tablet:px-6 laptop:px-7 desktop:px-8 py-2 tablet:py-2.5 laptop:py-3 desktop:py-3.5 bg-primary text-white rounded-lg font-semibold hover:bg-primary-dark transition-colors shadow-sm hover:shadow-md flex items-center justify-center gap-2 text-base tablet:text-md laptop:text-md desktop:text-md"
-          >
-            <PlusCircle className="w-5 h-5 tablet:w-6 tablet:h-6 laptop:w-6 laptop:h-6 desktop:w-5 desktop:h-5" />
-            Add Transaction
-          </button>
+        <div className="finance-heading"><h1>Financial overview</h1>
+          <PeriodFilter period={period} onChange={setPeriod} />
         </div>
-
-        {/* Add Transaction Form */}
-        {showAddTransaction && (
-          <TransactionForm
-            profileId={profileId}
-            onTransactionAdded={handleTransactionAdded}
-            onCancel={() => setShowAddTransaction(false)}
-          />
-        )}
-
-        {/* Category Breakdown */}
-        <CategoryBreakdown categoryBreakdown={categoryBreakdown} />
-
-        {/* Recent Transactions */}
-        <TransactionList
-          transactions={transactions}
-          onDelete={deleteTransaction}
-        />
+        {transactionStatus === 'error' && <p role="alert">Transactions could not load. <button onClick={() => loadTransactions(profileId)}>Retry</button></p>}
+        <div className="finance-grid">
+          <section className="finance-hero">
+            <div className="finance-orbit" aria-hidden="true" />
+            <div className="finance-hero-content"><span className="finance-label"><Activity size={17}/> Net cash flow</span>
+              <strong>{displayAmount(stats.balance)}</strong>
+              <button aria-expanded={showAddTransaction} onClick={() => setShowAddTransaction(!showAddTransaction)}>
+                <Plus size={16}/>{showAddTransaction ? 'Close form' : 'Add transaction'}</button>
+            </div>
+          </section>
+          <section className="finance-pane finance-wallet">
+            <div className="finance-section"><h2>Accounts</h2><button aria-label="Manage accounts" onClick={() => navigate(`/settings/${profileId}`, {state: {tab: 'accounts'}})}><ArrowUpRight size={18}/></button></div>
+            <AccountDeck accounts={accounts} failed={accountError} selectedId={selectedAccount?.id ?? null} onSelect={setSelectedId}
+              onManage={() => navigate(`/settings/${profileId}`, {state: {tab: 'accounts'}})} />
+          </section>
+          {showAddTransaction && <div className="finance-form"><TransactionForm profileId={profileId} onTransactionAdded={handleTransactionAdded} onCancel={() => setShowAddTransaction(false)} /></div>}
+          <section className="finance-pane"><div className="finance-section"><h2>Money movement</h2><Activity size={18}/></div>
+            {[['Income',stats.income,ArrowDownLeft],['Expenses',stats.expenses,ArrowUpRight]].map(([label,amount,Icon]) =>
+              <div className="finance-metric" key={label}><span><Icon size={16}/>{label}</span><strong>{displayAmount(amount)}</strong>
+                <div className="finance-track"><i style={{width: `${100 * amount / (Math.max(stats.income,stats.expenses) || 1)}%`}}/></div></div>)}
+          </section>
+          <section className="finance-pane"><div className="finance-section"><h2>Spending by category</h2></div>
+            {available && !spending.length && <p className="finance-empty">No expenses in this period.</p>}
+            <div className="finance-categories">{spending.map(([name, totals]) =>
+              <div className="finance-metric" key={name}><span>{name}</span><strong>{money(totals.expense)}</strong><div className="finance-track"><i style={{width: `${100 * totals.expense / stats.expenses}%`}}/></div></div>)}</div>
+          </section>
+        </div>
+        {available && <div className="finance-history"><TransactionList transactions={visibleTransactions} onViewAll={openTransactions} onDelete={deleteTransaction}/></div>}
       </div>
-    </div>
+    </main>
   );
 };
 

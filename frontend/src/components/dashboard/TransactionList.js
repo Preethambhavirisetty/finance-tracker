@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { TrendingUp, TrendingDown, Trash2, DollarSign, Calendar, Eye } from 'lucide-react';
+import { Trash2, DollarSign, Calendar, Eye } from 'lucide-react';
+import MerchantIcon from './MerchantIcon';
 import TransactionDetailModal from './TransactionDetailModal';
 
-const TransactionList = ({ transactions, onDelete, limit = 10 }) => {
+const TransactionList = ({ transactions, onDelete, onViewAll, limit = 10 }) => {
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const navigate = useNavigate();
-  const { profileId } = useParams();
   
   const handleTransactionClick = (transaction) => {
     setSelectedTransaction(transaction);
@@ -48,17 +46,7 @@ const TransactionList = ({ transactions, onDelete, limit = 10 }) => {
                 >
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <div className={`p-2.5 rounded-xl flex-shrink-0 shadow-sm ${
-                        transaction.type === 'income' 
-                          ? 'bg-green-100 border border-green-200' 
-                          : 'bg-red-100 border border-red-200'
-                      }`}>
-                        {transaction.type === 'income' ? (
-                          <TrendingUp className="w-5 h-5 tablet:w-6 tablet:h-6 text-green-700" />
-                        ) : (
-                          <TrendingDown className="w-5 h-5 tablet:w-6 tablet:h-6 text-red-700" />
-                        )}
-                      </div>
+                      <MerchantIcon transaction={transaction} />
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-col tablet:flex-row tablet:items-center gap-1.5 tablet:gap-3 mb-1.5">
                           <h3 className="text-base tablet:text-base laptop:text-lg font-semibold text-gray-900 truncate capitalize">
@@ -121,7 +109,7 @@ const TransactionList = ({ transactions, onDelete, limit = 10 }) => {
 
             {hasMore && (
               <button
-                onClick={() => navigate(`/transactions/${profileId}`)}
+                onClick={onViewAll}
                 className="mt-6 w-full px-4 py-3 bg-gray-50 text-gray-700 rounded-lg font-medium hover:bg-gray-100 transition-colors border border-gray-300 flex items-center justify-center gap-2 text-sm tablet:text-base"
               >
                 <Eye className="w-4 h-4 tablet:w-5 tablet:h-5" />

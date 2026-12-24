@@ -1,5 +1,6 @@
+import PeriodFilter, { allDates, filterByPeriod } from '../transactions/PeriodFilter';
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Search, Filter, X, TrendingUp, TrendingDown, Trash2 } from 'lucide-react';
 import { api, APIError } from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
@@ -8,6 +9,8 @@ import TransactionDetailModal from '../dashboard/TransactionDetailModal';
 const AllTransactions = () => {
   const { profileId } = useParams();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const [account, setAccount] = useState(state?.account ?? null);
   const { setAuthError } = useAuth();
   
   const [transactions, setTransactions] = useState([]);
@@ -19,8 +22,7 @@ const AllTransactions = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [period, setPeriod] = useState(state?.period ?? allDates);
   const [showFilters, setShowFilters] = useState(false);
   
   // Modal
@@ -34,7 +36,6 @@ const AllTransactions = () => {
         api.getCategories(profileId)
       ]);
       setTransactions(transactionsData);
-      setFilteredTransactions(transactionsData);
       setCategories(categoriesData);
       setLoading(false);
     } catch (error) {
@@ -51,7 +52,7 @@ const AllTransactions = () => {
   }, [loadData]);
 
   useEffect(() => {
-    let filtered = [...transactions];
+    let filtered = account ? transactions.filter(t => t.account_id === account.id) : [...transactions];
 
     // Search filter (searches in description, category)
     if (searchQuery.trim()) {
@@ -72,26 +73,20 @@ const AllTransactions = () => {
       filtered = filtered.filter(t => t.category === selectedCategory);
     }
 
-    // Date range filter
-    if (startDate) {
-      filtered = filtered.filter(t => new Date(t.date) >= new Date(startDate));
-    }
-    if (endDate) {
-      filtered = filtered.filter(t => new Date(t.date) <= new Date(endDate));
-    }
+    filtered = filterByPeriod(filtered, period);
 
     // Sort by date descending
     filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
 
     setFilteredTransactions(filtered);
-  }, [transactions, searchQuery, selectedType, selectedCategory, startDate, endDate]);
+  }, [transactions, searchQuery, selectedType, selectedCategory, period, account]);
 
   const clearFilters = () => {
+    setAccount(null);
     setSearchQuery('');
     setSelectedType('all');
     setSelectedCategory('all');
-    setStartDate('');
-    setEndDate('');
+    setPeriod(allDates);
   };
 
   const handleDelete = async (transactionId) => {
@@ -116,7 +111,7 @@ const AllTransactions = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="studio-page min-h-screen bg-white flex items-center justify-center">
         <p className="text-base sm:text-lg text-gray-600">Loading transactions...</p>
       </div>
     );
@@ -124,8 +119,8 @@ const AllTransactions = () => {
 
   return (
     <>
-      <div className="min-h-screen bg-white p-3 sm:p-4 md:p-6" style={{ fontFamily: "'Playfair Display', 'Georgia', serif" }}>
-        <div className="max-w-7xl mx-auto">
+      <div className="studio-page min-h-screen bg-white p-3 sm:p-4 md:p-6">
+        <div className="studio-wide mx-auto">
           {/* Header */}
           <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-6 pb-2 sm:pb-4 border-b-2 border-gray-200">
             <button
@@ -191,28 +186,14 @@ const AllTransactions = () => {
                   ))}
                 </select>
 
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  placeholder="Start Date"
-                  className="px-2 sm:px-3 py-1.5 sm:py-2 md:py-2.5 bg-white rounded-lg border-2 border-gray-300 text-xs sm:text-sm md:text-base"
-                />
-
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  placeholder="End Date"
-                  className="px-2 sm:px-3 py-1.5 sm:py-2 md:py-2.5 bg-white rounded-lg border-2 border-gray-300 text-xs sm:text-sm md:text-base"
-                />
+                <div className="sm:col-span-2"><PeriodFilter period={period} onChange={setPeriod} /></div>
               </div>
             )}
 
             {/* Active Filters Display */}
-            {(searchQuery || selectedType !== 'all' || selectedCategory !== 'all' || startDate || endDate) && (
+            {(account || searchQuery || selectedType !== 'all' || selectedCategory !== 'all' || period.mode !== 'all') && (
               <div className="flex items-center gap-2 mt-3 pt-3 border-t-2 border-gray-200">
-                <span className="text-xs sm:text-sm text-gray-600">Active filters:</span>
+                <span className="text-xs sm:text-sm text-gray-600">Active filters: {account?.name}</span>
                 <button
                   onClick={clearFilters}
                   className="px-2 sm:px-3 py-1 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-xs sm:text-sm flex items-center gap-1"

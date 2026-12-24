@@ -8,7 +8,7 @@ const ProtectedRoute = ({ children }) => {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center" style={{ fontFamily: "'Playfair Display', 'Georgia', serif" }}>
+      <div className="studio-page min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
           <DollarSign className="w-20 h-20 text-gray-400 mx-auto mb-4 animate-pulse" />
           <p className="text-2xl text-gray-600">Loading...</p>

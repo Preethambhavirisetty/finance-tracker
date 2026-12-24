@@ -1,0 +1,35 @@
+:root {
+  --page-gutter: clamp(14px, 2.8vw, 104px);
+  --studio-bg: radial-gradient(ellipse at 94% 6%,#34304c 0,transparent 48%), radial-gradient(ellipse at 3% 35%,#183c32 0,transparent 46%),#10131b;
+  --studio-panel: linear-gradient(130deg,#ffffff09,#ffffff02),#1d2330ed;
+  --studio-edge: #ffffff25;
+}
+body {background:#10131b}
+.studio-page {background:var(--studio-bg);color:#eff2fa;min-height:100dvh;font-family:inherit}
+.studio-page:not(.overflow-hidden) {padding-inline:var(--page-gutter)}
+.studio-wide {width:100%;min-width:0}
+:is(.studio-page,.finance-form,.finance-history) :is(.bg-white,.bg-gray-50,.bg-gray-100,.bg-gray-200,.bg-gray-300,[class~="bg-[#F3F4F4]"],[class~="bg-white/50"],[class~="bg-white/60"],[class~="bg-white/70"],[class~="bg-white/80"]) {background:var(--studio-panel);color:#edf1f7}
+:is(.studio-page,.finance-form,.finance-history) :is(.from-gray-50,.from-gray-100) {background:var(--studio-panel)}
+:is(.studio-page,.finance-form,.finance-history) :is(.border-gray-200,.border-gray-300,.border-gray-400,[class~="border-gray-200/50"],[class~="border-gray-300/80"]) {border-color:var(--studio-edge)}
+:is(.studio-page,.finance-form,.finance-history) .text-gray-900 {color:#f3f6fa}
+:is(.studio-page,.finance-form,.finance-history) :is(.text-gray-500,.text-gray-600,.text-gray-700) {color:#c1cbd8}
+:is(.studio-page,.finance-form,.finance-history) :is(input,select,textarea) {color-scheme:dark;max-width:100%;min-width:0}
+:is(.studio-page,.finance-form,.finance-history) option {background:#222937;color:white}
+:is(.studio-page,.finance-form,.finance-history) :is(.bg-primary,.bg-gray-900,.bg-green-600) {background:#b8eed2;color:#132c23}
+:is(.studio-page,.finance-form,.finance-history) :is(.bg-primary,.bg-gray-900,.bg-green-600):hover {background:#d4ffe8;color:#142c23}
+:is(.studio-page,.finance-form,.finance-history) :is(.bg-blue-50,.bg-blue-100,.bg-indigo-100,.bg-purple-100) {background:#373248}
+:is(.studio-page,.finance-form,.finance-history) :is(.text-blue-600,.text-blue-700,.text-indigo-600,.text-purple-600) {color:#cdbaff}
+:is(.studio-page,.finance-form,.finance-history) :is(.bg-red-50,.bg-red-100,[class~="bg-red-50/30"]) {background:#3c2935}
+:is(.studio-page,.finance-form,.finance-history) :is(.text-red-600,.text-red-700) {color:#ffb6be}
+:is(.studio-page,.finance-form,.finance-history) :is(.bg-green-50,.bg-green-100,[class~="bg-green-50/30"]) {background:#253c34}
+:is(.studio-page,.finance-form,.finance-history) :is(.text-green-600,.text-green-700) {color:#abedc8}
+:is(.studio-page,.finance-form,.finance-history) .bg-yellow-50 {background:#403822}
+:is(.studio-page,.finance-form,.finance-history) .text-yellow-600 {color:#f2d88c}
+.studio-page :is([class~="hover:bg-gray-50"],[class~="hover:bg-gray-100"],[class~="hover:bg-gray-200"]):hover {background:#343c4d}
+.studio-page :is(h1,h2,h3) {letter-spacing:-.035em}
+.studio-page button:focus-visible,.studio-page a:focus-visible,.studio-page input:focus-visible,.studio-page select:focus-visible {outline:2px solid #b5ead0;outline-offset:2px}
+.studio-page .animate-blob {opacity:.24}
+.studio-page .from-white\/40,.studio-page .from-white\/20 {background:transparent}
+.studio-page .sticky.bg-white {background:#242a36}
+.studio-page .grid>* {min-width:0}
+@media(prefers-reduced-motion:reduce){.studio-page .animate-blob {animation:none}}

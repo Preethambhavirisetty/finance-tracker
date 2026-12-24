@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { PlusCircle, Edit2, Trash2, Check, X } from 'lucide-react';
 import { api, APIError } from '../../utils/api';
 
+import ConnectPlaidAccount from './ConnectPlaidAccount';
+
 const AccountsManager = ({ profileId }) => {
   const [accounts, setAccounts] = useState([]);
   const [newAccount, setNewAccount] = useState({ 
@@ -111,6 +113,8 @@ const AccountsManager = ({ profileId }) => {
         </div>
       </div>
       
+      <ConnectPlaidAccount key={profileId} profileId={profileId} onConnected={loadAccounts} />
+
       {/* Create New */}
       <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 mb-4 sm:mb-6 border-2 border-gray-200">
         <h3 className="text-base sm:text-xl font-semibold text-gray-900 mb-3 sm:mb-4">Create New Account</h3>

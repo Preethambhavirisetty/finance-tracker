@@ -242,6 +242,8 @@ class Transaction(db.Model):
     type = db.Column(db.String(20), nullable=False, index=True)  # 'income' or 'expense'
     amount = db.Column(db.Float, nullable=False)
     category = db.Column(db.String(100), nullable=False, index=True)  # Kept for backward compatibility
+    merchant_name = db.Column(db.Text)
+    merchant_logo_url = db.Column(db.Text)
     plaid_transaction_id = db.Column(db.String(255), unique=True, index=True)
     description = db.Column(db.Text)
     date = db.Column(db.DateTime, nullable=False, index=True)  # Stores full date and time for each transaction
@@ -263,6 +265,8 @@ class Transaction(db.Model):
             'amount': self.amount,
             'category': self.category,
             'description': self.description,
+            'merchant_name': self.merchant_name,
+            'merchant_logo_url': self.merchant_logo_url,
             'plaid_transaction_id': self.plaid_transaction_id,
             'date': self.date.isoformat(),
             'tags': [tag.to_dict() for tag in self.tags],
