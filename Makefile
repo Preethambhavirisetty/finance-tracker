@@ -159,7 +159,7 @@ deploy-prod:
 		echo "Creating from env.example..."; \
 		cp env.example .env; \
 		echo "⚠️  Please edit .env file with production settings before deploying!"; \
-		echo "See PRODUCTION.md for details."; \
+		echo "See the Deployment section of README.md for details."; \
 		exit 1; \
 	fi
 	@echo "🚀 Deploying to production..."

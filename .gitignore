@@ -7,7 +7,7 @@ __pycache__/
 env/
 venv/
 ENV/
-.venv
+.venv/
 *.egg-info/
 dist/
 build/
@@ -34,6 +34,14 @@ frontend/.env.local
 frontend/.env.development.local
 frontend/.env.test.local
 frontend/.env.production.local
+coverage/
+.eslintcache
+
+# Testing / linting caches
+.pytest_cache/
+.coverage
+htmlcov/
+.flake8_cache/
 
 # IDE
 .vscode/
@@ -62,6 +70,8 @@ logs/
 .env
 .env.local
 .env.*.local
+dev.env
+prod.env
 
 # Docker
 backups/
