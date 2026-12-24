@@ -107,7 +107,6 @@ services:
       BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-7}
     volumes:
       - ./backups:/backups
-      - ./backup-script.sh:/backup-script.sh:ro
     depends_on:
       db:
         condition: service_healthy

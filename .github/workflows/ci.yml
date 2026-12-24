@@ -9,44 +9,50 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    
+
     strategy:
+      fail-fast: false
       matrix:
-        python-version: [3.9, 3.10, 3.11]
-        node-version: [16.x, 18.x]
-    
+        # Quoted: unquoted 3.10 is parsed by YAML as the number 3.1.
+        # 3.9 is dropped: setup-python has no 3.9 build for ubuntu-26.04 (ubuntu-latest).
+        python-version: ["3.10", "3.11"]
+        node-version: [18.x]
+
     steps:
-    - uses: actions/checkout@v3
-    
+    - uses: actions/checkout@v4
+
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
-    
+
     - name: Install Python dependencies
       run: |
         cd backend
-        pip install -r requirements.txt
-    
-    - name: Set up Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
-      with:
-        node-version: ${{ matrix.node-version }}
-    
-    - name: Install Node dependencies
-      run: |
-        cd frontend
-        npm install
-    
+        pip install -r requirements.txt flake8
+
     - name: Lint Python code
       run: |
         cd backend
-        pip install flake8
+        python -m compileall -q .
         flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
         flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
-    
+
+    - name: Set up Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: npm
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Install Node dependencies
+      run: |
+        cd frontend
+        npm ci
+
     - name: Build frontend
       run: |
         cd frontend
         npm run build
-
+      env:
+        CI: true
