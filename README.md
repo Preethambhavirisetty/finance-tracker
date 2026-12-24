@@ -196,7 +196,7 @@ flowchart LR
 
 | Tool | Version | Needed for |
 |---|---|---|
-| Python | 3.11 recommended (matches the Docker image). The CI matrix covers 3.9, 3.10 and 3.11. Python 3.13 fails to install `psycopg2-binary==2.9.9` because it has no 3.13 wheel and falls back to building from source. | Local backend |
+| Python | 3.11 recommended (matches the Docker image). The CI matrix covers 3.10 and 3.11. Python 3.13 fails to install `psycopg2-binary==2.9.9` because it has no 3.13 wheel and falls back to building from source. | Local backend |
 | Node.js and npm | Node 18 (Docker build) or newer; verified locally with Node 24 | Local frontend |
 | Docker Engine with Compose v2 (`docker compose`) | Recent release | Docker workflow |
 | PostgreSQL | 15 in Docker; only needed locally if you don't want SQLite | Optional |
@@ -526,7 +526,6 @@ Known limitations and recommended follow-ups (not changed in this PR):
 - The frontend API client does not call `PUT /api/transactions/<id>` or `PUT /api/profiles/<id>`, so editing transactions and renaming profiles are API-only.
 - `/api/docs` lists only a subset of endpoints.
 - `PLAID_ENV=development` maps to Plaid Sandbox, not Plaid's Development environment.
-- CI uses end-of-life Node 16 in its matrix and `actions/*@v3`; consider Node 18/20 and current action versions.
 
 ## Contributing and Git workflow
 
